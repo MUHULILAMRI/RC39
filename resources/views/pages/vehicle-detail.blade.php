@@ -1,0 +1,296 @@
+@extends('layouts.app')
+
+@section('title', $vehicle['name'] . ' | Rental Car 39 (RC 39)')
+@section('description', $vehicle['short_description'] ?? $vehicle['description'])
+@section('og_image', asset($vehicle['image']))
+
+@php
+    $galleryImages = $vehicle['gallery'] ?? [$vehicle['image']];
+    $waMessage = 'Halo RC 39, saya ingin mengetahui informasi lebih lanjut mengenai kendaraan ' . $vehicle['name'] . ' dan pilihan layanan rental yang tersedia.';
+    $waUrl = \App\Support\VehicleCatalog::whatsappUrl($waMessage);
+
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Armada', 'item' => route('fleet')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $vehicle['name'], 'item' => route('vehicle.detail', $vehicle['slug'])],
+        ],
+    ];
+@endphp
+
+@push('structured-data')
+    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+
+@section('content')
+    <section
+        x-data="{
+            images: @js(array_values($galleryImages)),
+            active: 0,
+            lightbox: false,
+            prev() { this.active = (this.active - 1 + this.images.length) % this.images.length; },
+            next() { this.active = (this.active + 1) % this.images.length; }
+        }"
+        @keydown.escape.window="lightbox = false"
+        @keydown.arrow-left.window="if (lightbox) prev()"
+        @keydown.arrow-right.window="if (lightbox) next()"
+        class="py-10 sm:py-14 lg:py-16 bg-[#F7F9FC] dark:bg-[#0B1220]"
+    >
+        <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-xs font-medium text-[#5D6B7C] dark:text-[#AAB7C8]">
+                <a href="{{ route('home') }}" class="hover:text-[#0B2A5B] dark:hover:text-[#F5F7FB]">Home</a>
+                <span>/</span>
+                <a href="{{ route('fleet') }}" class="hover:text-[#0B2A5B] dark:hover:text-[#F5F7FB]">Armada</a>
+                <span>/</span>
+                <span class="text-[#14243A] dark:text-[#F5F7FB] font-semibold">{{ $vehicle['name'] }}</span>
+            </nav>
+
+            <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+                <!-- Left: Gallery -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="relative overflow-hidden rounded-[24px] border border-[#E3E9F0] bg-white shadow-sm dark:border-[#293B52] dark:bg-[#121E30]">
+                        <button
+                            type="button"
+                            @click="lightbox = true"
+                            aria-label="Perbesar foto kendaraan"
+                            class="block w-full aspect-[16/10] overflow-hidden focus:outline-none"
+                        >
+                            <img
+                                :src="(images[active] || '').startsWith('http') ? images[active] : '/' + images[active]"
+                                alt="{{ $vehicle['name'] }}"
+                                width="800"
+                                height="500"
+                                class="h-full w-full object-cover"
+                            >
+                        </button>
+
+                        @if (count($galleryImages) > 1)
+                            <button
+                                type="button"
+                                @click="prev()"
+                                aria-label="Foto sebelumnya"
+                                class="glass-panel absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full text-[#14243A] transition-transform hover:scale-105 dark:text-[#F5F7FB]"
+                            >
+                                <i data-lucide="chevron-left" class="h-5 w-5"></i>
+                            </button>
+                            <button
+                                type="button"
+                                @click="next()"
+                                aria-label="Foto berikutnya"
+                                class="glass-panel absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full text-[#14243A] transition-transform hover:scale-105 dark:text-[#F5F7FB]"
+                            >
+                                <i data-lucide="chevron-right" class="h-5 w-5"></i>
+                            </button>
+                        @endif
+
+                        <button
+                            type="button"
+                            @click="lightbox = true"
+                            class="glass-panel absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#14243A] dark:text-[#F5F7FB]"
+                        >
+                            <i data-lucide="zoom-in" class="h-3.5 w-3.5"></i>
+                            <span>Perbesar</span>
+                        </button>
+                    </div>
+
+                    <!-- Thumbnails -->
+                    @if (count($galleryImages) > 1)
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                            @foreach ($galleryImages as $idx => $img)
+                                <button
+                                    type="button"
+                                    @click="active = {{ $idx }}"
+                                    :class="active === {{ $idx }}
+                                        ? 'ring-2 ring-[#0B2A5B] dark:ring-[#A9C5EB]'
+                                        : 'opacity-75 hover:opacity-100'"
+                                    class="overflow-hidden rounded-[12px] border border-[#E3E9F0] bg-white aspect-[16/10] transition-all dark:border-[#293B52] dark:bg-[#121E30]"
+                                >
+                                    <img src="{{ asset($img) }}" alt="{{ $vehicle['name'] }} foto {{ $idx + 1 }}" class="h-full w-full object-cover" loading="lazy">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Right: Information & Rental Options -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="rounded-[24px] border border-[#E3E9F0] bg-white p-6 sm:p-8 shadow-sm dark:border-[#293B52] dark:bg-[#121E30]">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center rounded-full bg-[#DCE8F7] px-3 py-1 text-xs font-semibold text-[#0B2A5B] dark:bg-[#1A2A40] dark:text-[#A9C5EB]">
+                                {{ $vehicle['category'] }}
+                            </span>
+                            <span class="inline-flex items-center rounded-full border border-[#E3E9F0] px-3 py-1 text-xs font-medium text-[#5D6B7C] dark:border-[#293B52] dark:text-[#AAB7C8]">
+                                {{ $vehicle['brand'] }} {{ $vehicle['year'] }}
+                            </span>
+                        </div>
+
+                        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-[#14243A] sm:text-3xl dark:text-[#F5F7FB]">
+                            {{ $vehicle['name'] }}
+                        </h1>
+                        @if (!empty($vehicle['type']))
+                            <p class="mt-1 text-sm font-medium text-[#5D6B7C] dark:text-[#AAB7C8]">
+                                Varian {{ $vehicle['type'] }}
+                            </p>
+                        @endif
+
+                        <p class="mt-4 text-sm leading-relaxed text-[#5D6B7C] dark:text-[#AAB7C8]">
+                            {{ $vehicle['description'] }}
+                        </p>
+
+                        <!-- Rental Options -->
+                        <div class="mt-6 space-y-3 border-t border-[#E3E9F0] pt-6 dark:border-[#293B52]">
+                            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#5D6B7C] dark:text-[#AAB7C8]">
+                                Pilihan Layanan Tersedia
+                            </h2>
+
+                            @if (in_array('lepas-kunci', $vehicle['services'] ?? [], true))
+                                <div class="flex items-center justify-between rounded-[14px] border border-[#E3E9F0] bg-[#F7F9FC] px-4 py-3.5 dark:border-[#293B52] dark:bg-[#0B1220]">
+                                    <div>
+                                        <p class="text-sm font-semibold text-[#14243A] dark:text-[#F5F7FB]">Lepas Kunci</p>
+                                        <p class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Sewa unit tanpa sopir</p>
+                                    </div>
+                                    <span class="inline-flex items-center rounded-full bg-[#16A36A]/10 px-3 py-1 text-xs font-semibold text-[#16A36A]">
+                                        Tersedia
+                                    </span>
+                                </div>
+                            @endif
+
+                            @if (in_array('dengan-sopir', $vehicle['services'] ?? [], true))
+                                <div class="flex items-center justify-between rounded-[14px] border border-[#E3E9F0] bg-[#F7F9FC] px-4 py-3.5 dark:border-[#293B52] dark:bg-[#0B1220]">
+                                    <div>
+                                        <p class="text-sm font-semibold text-[#14243A] dark:text-[#F5F7FB]">Dengan Sopir</p>
+                                        <p class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Termasuk jasa pengemudi</p>
+                                    </div>
+                                    <span class="inline-flex items-center rounded-full bg-[#16A36A]/10 px-3 py-1 text-xs font-semibold text-[#16A36A]">
+                                        Tersedia
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- WhatsApp CTA -->
+                        <div class="mt-6">
+                            <a
+                                href="{{ $waUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex w-full items-center justify-center gap-2.5 rounded-[12px] bg-[#16A36A] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-[#16A36A]/20 transition-all duration-200 hover:bg-[#138A59] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#16A36A]/40"
+                            >
+                                <x-whatsapp-icon class="h-5 w-5" />
+                                <span>Informasi Kendaraan via WhatsApp</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Specifications -->
+                    <div class="rounded-[24px] border border-[#E3E9F0] bg-white p-6 sm:p-8 shadow-sm dark:border-[#293B52] dark:bg-[#121E30]">
+                        <h2 class="text-base font-bold text-[#14243A] dark:text-[#F5F7FB]">
+                            Spesifikasi Kendaraan
+                        </h2>
+                        <dl class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                            <div class="rounded-[12px] bg-[#F7F9FC] p-3.5 dark:bg-[#0B1220]">
+                                <dt class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Tahun</dt>
+                                <dd class="mt-1 font-semibold text-[#14243A] dark:text-[#F5F7FB]">{{ $vehicle['year'] }}</dd>
+                            </div>
+                            <div class="rounded-[12px] bg-[#F7F9FC] p-3.5 dark:bg-[#0B1220]">
+                                <dt class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Kapasitas</dt>
+                                <dd class="mt-1 font-semibold text-[#14243A] dark:text-[#F5F7FB]">{{ $vehicle['capacity'] }} Penumpang</dd>
+                            </div>
+                            <div class="rounded-[12px] bg-[#F7F9FC] p-3.5 dark:bg-[#0B1220]">
+                                <dt class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Transmisi</dt>
+                                <dd class="mt-1 font-semibold text-[#14243A] dark:text-[#F5F7FB]">{{ $vehicle['transmission'] }}</dd>
+                            </div>
+                            <div class="rounded-[12px] bg-[#F7F9FC] p-3.5 dark:bg-[#0B1220]">
+                                <dt class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Bahan Bakar</dt>
+                                <dd class="mt-1 font-semibold text-[#14243A] dark:text-[#F5F7FB]">{{ $vehicle['fuel'] }}</dd>
+                            </div>
+                            @if (!empty($vehicle['luggage']))
+                                <div class="col-span-2 rounded-[12px] bg-[#F7F9FC] p-3.5 dark:bg-[#0B1220]">
+                                    <dt class="text-xs text-[#5D6B7C] dark:text-[#AAB7C8]">Kapasitas Bagasi</dt>
+                                    <dd class="mt-1 font-semibold text-[#14243A] dark:text-[#F5F7FB]">{{ $vehicle['luggage'] }}</dd>
+                                </div>
+                            @endif
+                        </dl>
+
+                        @if (!empty($vehicle['features']))
+                            <div class="mt-5 border-t border-[#E3E9F0] pt-5 dark:border-[#293B52]">
+                                <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5D6B7C] dark:text-[#AAB7C8]">
+                                    Kelengkapan &amp; Fitur
+                                </h3>
+                                <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                                    @foreach ($vehicle['features'] as $feat)
+                                        <li class="text-[#5D6B7C] dark:text-[#AAB7C8]">{{ $feat }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Vehicles -->
+            @if ($relatedVehicles->isNotEmpty())
+                <div class="mt-16 border-t border-[#E3E9F0] pt-14 dark:border-[#293B52]">
+                    <div class="flex items-center justify-between gap-4">
+                        <h2 class="text-2xl font-bold text-[#14243A] dark:text-[#F5F7FB]">
+                            Armada Lainnya
+                        </h2>
+                        <a href="{{ route('fleet') }}" class="text-sm font-semibold text-[#0B2A5B] hover:underline dark:text-[#A9C5EB]">
+                            Lihat Semua &rarr;
+                        </a>
+                    </div>
+                    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($relatedVehicles as $related)
+                            <x-vehicle-card :vehicle="$related" />
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <!-- Lightbox Modal -->
+        <div
+            x-show="lightbox"
+            x-transition.opacity
+            x-cloak
+            role="dialog"
+            aria-modal="true"
+            aria-label="Galeri Foto {{ $vehicle['name'] }}"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1220]/85 p-4 backdrop-blur-sm"
+            @click.self="lightbox = false"
+        >
+            <div class="relative w-full max-w-4xl rounded-[24px] border border-white/15 bg-[#121E30] p-4 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between pb-4">
+                    <h3 class="text-base font-bold text-white">{{ $vehicle['name'] }}</h3>
+                    <button
+                        type="button"
+                        @click="lightbox = false"
+                        aria-label="Tutup galeri"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-white/10 text-white hover:bg-white/20"
+                    >
+                        <i data-lucide="x" class="h-5 w-5"></i>
+                    </button>
+                </div>
+                <div class="overflow-hidden rounded-[16px] bg-[#0B1220]">
+                    <img :src="'/' + images[active]" alt="{{ $vehicle['name'] }}" class="w-full max-h-[65vh] object-contain">
+                </div>
+                @if (count($galleryImages) > 1)
+                    <div class="mt-4 flex items-center justify-between">
+                        <button type="button" @click="prev()" class="inline-flex items-center gap-2 rounded-[10px] bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20">
+                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                            <span>Sebelumnya</span>
+                        </button>
+                        <span class="text-xs text-[#AAB7C8]" x-text="(active + 1) + ' / ' + images.length"></span>
+                        <button type="button" @click="next()" class="inline-flex items-center gap-2 rounded-[10px] bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20">
+                            <span>Berikutnya</span>
+                            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+@endsection
