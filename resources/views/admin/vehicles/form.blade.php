@@ -5,6 +5,7 @@
 
 @section('content')
     <form
+        id="vehicle-form"
         method="POST"
         action="{{ $isEdit ? route('admin.vehicles.update', $vehicle) : route('admin.vehicles.store') }}"
         enctype="multipart/form-data"
@@ -272,4 +273,82 @@
             </a>
         </div>
     </form>
+
+    <script>
+        (function () {
+            const form = document.getElementById('vehicle-form');
+            if (!form || typeof DataTransfer === 'undefined') return;
+
+            const MAX_BYTES = 1200 * 1024;
+            const MAX_DIM = 1920;
+
+            function compressImage(file) {
+                if (!file.type.startsWith('image/') || file.size <= MAX_BYTES) {
+                    return Promise.resolve(file);
+                }
+
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    const url = URL.createObjectURL(file);
+                    img.onload = () => {
+                        URL.revokeObjectURL(url);
+                        let { width, height } = img;
+                        if (width > MAX_DIM || height > MAX_DIM) {
+                            const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) return resolve(file);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        canvas.toBlob((blob) => {
+                            if (!blob || blob.size >= file.size) return resolve(file);
+                            const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                            resolve(new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }));
+                        }, 'image/jpeg', 0.85);
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        resolve(file);
+                    };
+                    img.src = url;
+                });
+            }
+
+            let submitting = false;
+            form.addEventListener('submit', async (e) => {
+                if (submitting) return;
+                const fileInputs = Array.from(form.querySelectorAll('input[type="file"]:not(:disabled)'));
+                const hasLargeFile = fileInputs.some((input) =>
+                    Array.from(input.files || []).some((f) => f.type.startsWith('image/') && f.size > MAX_BYTES)
+                );
+                if (!hasLargeFile) return;
+
+                e.preventDefault();
+                submitting = true;
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-70', 'cursor-wait');
+                }
+
+                try {
+                    for (const input of fileInputs) {
+                        const files = Array.from(input.files || []);
+                        if (!files.length) continue;
+                        const dt = new DataTransfer();
+                        for (const f of files) {
+                            dt.items.add(await compressImage(f));
+                        }
+                        input.files = dt.files;
+                    }
+                } finally {
+                    form.submit();
+                }
+            });
+        })();
+    </script>
 @endsection

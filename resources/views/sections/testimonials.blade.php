@@ -11,7 +11,7 @@
                 />
             </div>
 
-            <div class="reveal mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div class="reveal-stagger mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
                 @foreach ($testimonials as $testimonial)
                     <div class="rounded-[20px] border border-[#E3E9F0] bg-[#F7F9FC] p-6 dark:border-[#293B52] dark:bg-[#121E30]">
                         <p class="text-sm leading-relaxed text-[#5D6B7C] dark:text-[#AAB7C8]">

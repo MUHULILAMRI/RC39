@@ -21,30 +21,36 @@
     <!-- Foreground Content -->
     <div class="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-32 pb-14 sm:px-6 sm:pb-16 lg:px-8 lg:pb-24">
         <div class="max-w-2xl space-y-6">
-            <h1 class="font-display text-4xl font-extrabold tracking-tight text-[#0F1D32] sm:text-6xl lg:text-[72px] lg:leading-[1.02] dark:text-white">
+            <p class="hero-enter inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B2A5B] dark:text-[#A9C5EB]" style="animation-delay: 60ms;">
+                <span class="h-px w-8 bg-current"></span>
+                <span>{{ $brand['tagline'] ?? 'Rental Mobil Profesional' }}</span>
+            </p>
+
+            <h1 class="hero-enter font-display text-4xl font-extrabold tracking-tight text-[#0F1D32] sm:text-6xl lg:text-[72px] lg:leading-[1.02] dark:text-white" style="animation-delay: 140ms;">
                 Your Journey,<br>
-                <span class="bg-gradient-to-r from-[#0B2A5B] via-[#153D78] to-[#2B579A] bg-clip-text text-transparent dark:from-white dark:via-[#DCE8F7] dark:to-[#A9C5EB]">
+                <span class="text-[#0B2A5B] dark:text-[#A9C5EB]">
                     Our Priority.
                 </span>
             </h1>
 
-            <p class="max-w-xl text-base font-medium leading-relaxed text-[#1E293B] sm:text-lg dark:text-[#DCE8F7]/90">
+            <p class="hero-enter max-w-xl text-base font-medium leading-relaxed text-[#1E293B] sm:text-lg dark:text-[#DCE8F7]/90" style="animation-delay: 220ms;">
                 {{ $brand['hero_description'] }}
             </p>
 
             <!-- Action CTAs -->
-            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <div class="hero-enter flex flex-wrap items-center gap-3.5 pt-1" style="animation-delay: 300ms;">
                 <a
                     href="{{ route('fleet') }}"
-                    class="group inline-flex items-center gap-2.5 rounded-full bg-[#0B2A5B] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-[#0B2A5B]/20 transition-all duration-300 hover:bg-[#153D78] hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]/50 dark:bg-white dark:text-[#0B2A5B] dark:shadow-black/25 dark:hover:bg-[#DCE8F7]"
+                    class="group inline-flex items-center gap-2.5 rounded-full bg-[#0B2A5B] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-[#0B2A5B]/20 transition-all duration-300 hover:bg-[#153D78] hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]/50 dark:bg-white dark:text-[#0B2A5B] dark:shadow-black/25 dark:hover:bg-[#DCE8F7]"
                 >
                     <span>Jelajahi Armada</span>
+                    <i data-lucide="arrow-right" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"></i>
                 </a>
                 <a
                     href="{{ $waUrl }}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2.5 rounded-full glass-panel px-7 py-3.5 text-sm font-semibold text-[#0F1D32] transition-all duration-300 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]/30 dark:text-white"
+                    class="inline-flex items-center gap-2.5 rounded-full glass-panel px-7 py-3.5 text-sm font-semibold text-[#0F1D32] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]/30 dark:text-white"
                 >
                     <x-whatsapp-icon class="h-4 w-4 text-[#25D366]" />
                     <span>Hubungi Kami</span>
@@ -52,7 +58,7 @@
             </div>
 
             <!-- Quick Category Pills -->
-            <div class="flex flex-wrap items-center gap-2 pt-2">
+            <div class="hero-enter flex flex-wrap items-center gap-2 pt-2" style="animation-delay: 380ms;">
                 @foreach ($categories as $cat)
                     <a
                         href="{{ route('fleet', ['category' => $cat]) }}"

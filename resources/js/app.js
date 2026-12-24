@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.renderLucideIcons();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealEls = document.querySelectorAll('.reveal');
+    const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
 
     if (prefersReducedMotion || !('IntersectionObserver' in window)) {
         revealEls.forEach((el) => el.classList.add('is-visible'));
@@ -136,13 +136,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
+                    if (!entry.isIntersecting) return;
+
+                    const target = entry.target;
+                    if (target.classList.contains('reveal-stagger')) {
+                        Array.from(target.children).forEach((child, idx) => {
+                            const delay = Math.min(idx, 7) * 75;
+                            child.style.transitionDelay = `${delay}ms`;
+                            setTimeout(() => {
+                                child.style.transitionDelay = '';
+                            }, 650 + delay);
+                        });
                     }
+
+                    target.classList.add('is-visible');
+                    observer.unobserve(target);
                 });
             },
-            { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+            { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
         );
 
         revealEls.forEach((el) => observer.observe(el));

@@ -49,9 +49,13 @@
             <!-- Brand Header -->
             <div class="flex items-center justify-between px-2 pb-6 border-b border-white/10">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#416BA8] to-[#0B2A5B] text-white font-display font-bold text-sm shadow-lg ring-1 ring-white/20 transition-transform group-hover:scale-105">
-                        39
-                    </span>
+                    <img
+                        src="{{ asset('images/logo-rc39.jpeg') }}"
+                        alt="Logo RC 39"
+                        width="40"
+                        height="40"
+                        class="h-10 w-10 rounded-2xl object-cover shadow-lg ring-1 ring-white/20 transition-transform group-hover:scale-105"
+                    >
                     <div>
                         <p class="font-display text-base font-bold text-white tracking-tight">RC 39 CMS</p>
                         <p class="text-[11px] text-[#A9C5EB]/80">Control Center</p>

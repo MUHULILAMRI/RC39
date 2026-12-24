@@ -15,9 +15,13 @@
 
     <div class="relative w-full max-w-md rounded-[28px] border border-white/15 bg-white/95 p-8 shadow-2xl backdrop-blur-xl dark:bg-[#121E30]/95">
         <div class="flex items-center gap-3.5">
-            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B2A5B] to-[#153D78] text-white font-display font-bold text-base shadow-md">
-                39
-            </span>
+            <img
+                src="{{ asset('images/logo-rc39.jpeg') }}"
+                alt="Logo RC 39"
+                width="48"
+                height="48"
+                class="h-12 w-12 rounded-2xl object-cover shadow-md ring-1 ring-black/5 dark:ring-white/15"
+            >
             <div>
                 <h1 class="font-display text-xl font-bold text-[#0F1D32] dark:text-white">RC 39 CMS</h1>
                 <p class="text-xs text-[#526071] dark:text-[#A8B5C7]">Masuk untuk mengelola konten, armada &amp; tema</p>

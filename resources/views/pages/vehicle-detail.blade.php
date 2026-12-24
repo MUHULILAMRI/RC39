@@ -30,9 +30,23 @@
             images: @js(array_values($galleryImages)),
             active: 0,
             lightbox: false,
+            touchStartX: 0,
+            imgSrc(idx) {
+                const src = this.images[idx] || '';
+                return src.startsWith('http') ? src : '/' + src;
+            },
             prev() { this.active = (this.active - 1 + this.images.length) % this.images.length; },
-            next() { this.active = (this.active + 1) % this.images.length; }
+            next() { this.active = (this.active + 1) % this.images.length; },
+            onTouchStart(e) { this.touchStartX = e.changedTouches[0].clientX; },
+            onTouchEnd(e) {
+                if (this.images.length <= 1) return;
+                const diff = e.changedTouches[0].clientX - this.touchStartX;
+                if (Math.abs(diff) > 40) {
+                    diff < 0 ? this.next() : this.prev();
+                }
+            }
         }"
+        x-effect="document.body.classList.toggle('overflow-hidden', lightbox)"
         @keydown.escape.window="lightbox = false"
         @keydown.arrow-left.window="if (lightbox) prev()"
         @keydown.arrow-right.window="if (lightbox) next()"
@@ -51,21 +65,31 @@
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
                 <!-- Left: Gallery -->
                 <div class="lg:col-span-7 space-y-4">
-                    <div class="relative overflow-hidden rounded-[24px] border border-[#E3E9F0] bg-white shadow-sm dark:border-[#293B52] dark:bg-[#121E30]">
+                    <div
+                        @touchstart.passive="onTouchStart($event)"
+                        @touchend.passive="onTouchEnd($event)"
+                        class="group relative overflow-hidden rounded-[24px] border border-[#E3E9F0] bg-white shadow-sm dark:border-[#293B52] dark:bg-[#121E30]"
+                    >
                         <button
                             type="button"
                             @click="lightbox = true"
                             aria-label="Perbesar foto kendaraan"
-                            class="block w-full aspect-[16/10] overflow-hidden focus:outline-none"
+                            class="block w-full aspect-[16/10] overflow-hidden focus:outline-none cursor-zoom-in"
                         >
                             <img
-                                :src="(images[active] || '').startsWith('http') ? images[active] : '/' + images[active]"
+                                :src="imgSrc(active)"
                                 alt="{{ $vehicle['name'] }}"
                                 width="800"
                                 height="500"
-                                class="h-full w-full object-cover"
+                                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                             >
                         </button>
+
+                        @if (count($galleryImages) > 1)
+                            <div class="glass-dark absolute bottom-3 left-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium tabular-nums text-white">
+                                <span x-text="(active + 1) + ' / ' + images.length"></span>
+                            </div>
+                        @endif
 
                         @if (count($galleryImages) > 1)
                             <button
@@ -251,46 +275,88 @@
             @endif
         </div>
 
-        <!-- Lightbox Modal -->
+        <!-- Fullscreen Lightbox Modal -->
         <div
             x-show="lightbox"
-            x-transition.opacity
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
             x-cloak
             role="dialog"
             aria-modal="true"
             aria-label="Galeri Foto {{ $vehicle['name'] }}"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1220]/85 p-4 backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex flex-col justify-between bg-[#060B14]/92 p-3 sm:p-6 backdrop-blur-xl"
             @click.self="lightbox = false"
+            @touchstart.passive="onTouchStart($event)"
+            @touchend.passive="onTouchEnd($event)"
         >
-            <div class="relative w-full max-w-4xl rounded-[24px] border border-white/15 bg-[#121E30] p-4 sm:p-6 shadow-2xl">
-                <div class="flex items-center justify-between pb-4">
-                    <h3 class="text-base font-bold text-white">{{ $vehicle['name'] }}</h3>
+            <!-- Top Bar -->
+            <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <h3 class="font-display text-sm sm:text-base font-bold text-white">{{ $vehicle['name'] }}</h3>
+                    @if (count($galleryImages) > 1)
+                        <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium tabular-nums text-white/80" x-text="(active + 1) + ' / ' + images.length"></span>
+                    @endif
+                </div>
+                <button
+                    type="button"
+                    @click="lightbox = false"
+                    aria-label="Tutup galeri"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95"
+                >
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <!-- Main Image Area -->
+            <div class="relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center py-4" @click.self="lightbox = false">
+                @if (count($galleryImages) > 1)
                     <button
                         type="button"
-                        @click="lightbox = false"
-                        aria-label="Tutup galeri"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-white/10 text-white hover:bg-white/20"
+                        @click="prev()"
+                        aria-label="Foto sebelumnya"
+                        class="hidden sm:inline-flex absolute left-2 z-10 h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95"
                     >
-                        <i data-lucide="x" class="h-5 w-5"></i>
+                        <i data-lucide="chevron-left" class="h-6 w-6"></i>
                     </button>
-                </div>
-                <div class="overflow-hidden rounded-[16px] bg-[#0B1220]">
-                    <img :src="'/' + images[active]" alt="{{ $vehicle['name'] }}" class="w-full max-h-[65vh] object-contain">
-                </div>
+                @endif
+
+                <img
+                    :src="imgSrc(active)"
+                    alt="{{ $vehicle['name'] }}"
+                    class="max-h-[74vh] max-w-full rounded-[20px] object-contain shadow-2xl select-none"
+                >
+
                 @if (count($galleryImages) > 1)
-                    <div class="mt-4 flex items-center justify-between">
-                        <button type="button" @click="prev()" class="inline-flex items-center gap-2 rounded-[10px] bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20">
-                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
-                            <span>Sebelumnya</span>
-                        </button>
-                        <span class="text-xs text-[#AAB7C8]" x-text="(active + 1) + ' / ' + images.length"></span>
-                        <button type="button" @click="next()" class="inline-flex items-center gap-2 rounded-[10px] bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20">
-                            <span>Berikutnya</span>
-                            <i data-lucide="chevron-right" class="h-4 w-4"></i>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        @click="next()"
+                        aria-label="Foto berikutnya"
+                        class="hidden sm:inline-flex absolute right-2 z-10 h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 hover:scale-105 active:scale-95"
+                    >
+                        <i data-lucide="chevron-right" class="h-6 w-6"></i>
+                    </button>
                 @endif
             </div>
+
+            <!-- Bottom Thumbnail Strip -->
+            @if (count($galleryImages) > 1)
+                <div class="mx-auto flex max-w-full items-center gap-2 overflow-x-auto pb-1">
+                    @foreach ($galleryImages as $idx => $img)
+                        <button
+                            type="button"
+                            @click="active = {{ $idx }}"
+                            :class="active === {{ $idx }} ? 'ring-2 ring-white opacity-100 scale-105' : 'opacity-50 hover:opacity-85'"
+                            class="h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/40 transition-all duration-200"
+                        >
+                            <img src="{{ asset($img) }}" alt="{{ $vehicle['name'] }} thumbnail {{ $idx + 1 }}" class="h-full w-full object-cover">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </section>
 @endsection

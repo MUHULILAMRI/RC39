@@ -10,9 +10,13 @@
             <!-- Brand -->
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#0B2A5B] text-white font-extrabold text-sm">
-                        RC39
-                    </span>
+                    <img
+                        src="{{ asset('images/logo-rc39.jpeg') }}"
+                        alt="Logo {{ $brand['name'] }}"
+                        width="40"
+                        height="40"
+                        class="h-10 w-10 rounded-[10px] object-cover shadow-sm ring-1 ring-black/5 dark:ring-white/15"
+                    >
                     <span class="text-lg font-bold text-[#14243A] dark:text-[#F5F7FB]">{{ $brand['name'] }}</span>
                 </a>
                 <p class="text-sm leading-relaxed text-[#5D6B7C] dark:text-[#AAB7C8]">

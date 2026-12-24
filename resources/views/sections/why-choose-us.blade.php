@@ -11,7 +11,7 @@
             />
         </div>
 
-        <div class="reveal mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div class="reveal-stagger mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
             @foreach ($items as $index => $item)
                 @php
                     $bentoSpan = match ($index) {

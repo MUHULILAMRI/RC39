@@ -11,16 +11,25 @@
 @endphp
 
 <header
-    x-data="{ open: false }"
-    class="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-6 transition-all duration-300"
+    x-data="{ open: false, scrolled: false }"
+    @scroll.window="scrolled = window.scrollY > 24"
+    :class="scrolled ? 'top-2 sm:top-2.5' : 'top-3 sm:top-4'"
+    class="fixed inset-x-0 z-40 px-3 sm:px-6 transition-all duration-300"
 >
-    <div class="mx-auto max-w-[1240px] glass-panel rounded-full px-3 sm:px-4 py-2 transition-all duration-300">
+    <div
+        :class="scrolled ? 'shadow-lg shadow-[#0B2A5B]/10 dark:shadow-black/40' : ''"
+        class="mx-auto max-w-[1240px] glass-panel rounded-full px-3 sm:px-4 py-2 transition-all duration-300"
+    >
         <div class="flex h-11 items-center justify-between gap-4">
             <!-- Brand Mark -->
             <a href="{{ route('home') }}" class="inline-flex h-10 items-center gap-2.5 group focus:outline-none pl-1">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B2A5B] text-white font-display font-bold text-sm shadow-sm transition-transform duration-300 group-hover:scale-105">
-                    39
-                </span>
+                <img
+                    src="{{ asset('images/logo-rc39.jpeg') }}"
+                    alt="Logo Rental Car 39"
+                    width="36"
+                    height="36"
+                    class="h-9 w-9 rounded-full object-cover shadow-sm ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105 dark:ring-white/15"
+                >
                 <span class="font-display text-base font-bold tracking-tight text-[#0F1D32] dark:text-[#F5F7FB] transition-colors">
                     Rental Car 39
                 </span>
